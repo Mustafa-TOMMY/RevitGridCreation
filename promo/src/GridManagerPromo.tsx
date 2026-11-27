@@ -5,10 +5,10 @@ import { GridRevealScene } from "./scenes/GridRevealScene";
 import { EndCardScene } from "./scenes/EndCardScene";
 
 export const FPS = 30;
-export const DURATION_IN_FRAMES = 600; // 20s @ 30fps
+export const DURATION_IN_FRAMES = 640; // ~21s @ 30fps
 
 const TITLE_LEN = 100;
-const DIALOG_LEN = 220;
+const DIALOG_LEN = 260;
 const GRID_LEN = 210;
 const END_LEN = 70;
 

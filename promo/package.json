@@ -6,7 +6,9 @@
   "scripts": {
     "start": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts GridManagerPromo out/grid-manager-promo.mp4",
-    "gif": "remotion render src/index.ts GridManagerPromo out/grid-manager-promo.gif --codec=gif"
+    "gif": "remotion render src/index.ts GridManagerPromo out/grid-manager-promo.gif --codec=gif",
+    "render:live": "remotion render src/index.ts GridManagerLiveDemo out/grid-manager-live-demo.mp4",
+    "gif:live": "remotion render src/index.ts GridManagerLiveDemoGif out/grid-manager-live-demo.gif --codec=gif"
   },
   "dependencies": {
     "react": "18.3.1",

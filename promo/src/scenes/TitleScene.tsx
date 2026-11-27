@@ -72,7 +72,7 @@ export const TitleScene: React.FC = () => {
           fontFamily: "Segoe UI, Arial, sans-serif",
         }}
       >
-        Tekla-style grids &amp; levels, built for Autodesk Revit
+        Edit Revit grids &amp; levels faster, from one window
       </div>
     </div>
   );

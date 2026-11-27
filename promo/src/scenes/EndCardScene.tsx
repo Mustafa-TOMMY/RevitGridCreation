@@ -40,7 +40,7 @@ export const EndCardScene: React.FC = () => {
           fontFamily: "Segoe UI, Arial",
         }}
       >
-        Tekla-style setout, inside Revit.
+        Faster, easier grid &amp; level edits - one window.
       </div>
       <div
         style={{

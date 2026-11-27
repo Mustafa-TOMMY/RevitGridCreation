@@ -72,9 +72,10 @@ export const DialogMockScene: React.FC = () => {
 
   const xText = typed("0 6000 1000 8*6000.00", frame, 20, 75);
   const yText = typed("0 4*6000.00", frame, 80, 115);
-  const labelsText = typed("1 2 3 4 5 6 7 8 9", frame, 130, 165);
+  const xLabelsText = typed("1 2 3 4 5 6", frame, 130, 160);
+  const yLabelsText = typed("A B C D E F", frame, 168, 198);
 
-  const applyFrame = 185;
+  const applyFrame = 215;
   const applyPress = interpolate(frame, [applyFrame, applyFrame + 6, applyFrame + 14], [1, 0.92, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -130,7 +131,8 @@ export const DialogMockScene: React.FC = () => {
           </Card>
 
           <Card title="Labels" delay={120} frame={frame}>
-            <Field label="X" value={labelsText} />
+            <Field label="X" value={xLabelsText} />
+            <Field label="Y" value={yLabelsText} />
           </Card>
 
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 4 }}>

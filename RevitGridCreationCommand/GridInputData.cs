@@ -15,13 +15,10 @@ namespace RevitGridCreationCommand
         public double YExtendLeft { get; set; }
         public double YExtendRight { get; set; }
 
-        public bool CreateLevels { get; set; }
         public string ZCoordinates { get; set; } = "";
 
         public double OriginX { get; set; }
         public double OriginY { get; set; }
         public double OriginZ { get; set; }
-
-        public bool RemoveMissing { get; set; }
     }
 }

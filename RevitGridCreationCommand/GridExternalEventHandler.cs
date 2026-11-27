@@ -9,6 +9,7 @@ namespace RevitGridCreationCommand
     public class GridExternalEventHandler : IExternalEventHandler
     {
         public GridInputData? PendingApplyInput { get; set; }
+        public bool PendingCreateLevelViews { get; set; }
         public Action<string, bool>? OnCompleted { get; set; }
 
         public void Execute(UIApplication app)
@@ -17,6 +18,21 @@ namespace RevitGridCreationCommand
             if (doc == null)
             {
                 OnCompleted?.Invoke("No active document.", true);
+                return;
+            }
+
+            if (PendingCreateLevelViews)
+            {
+                PendingCreateLevelViews = false;
+                try
+                {
+                    var summary = GridManagerService.CreateLevelViews(doc);
+                    OnCompleted?.Invoke(summary, false);
+                }
+                catch (Exception ex)
+                {
+                    OnCompleted?.Invoke(ex.Message, true);
+                }
                 return;
             }
 

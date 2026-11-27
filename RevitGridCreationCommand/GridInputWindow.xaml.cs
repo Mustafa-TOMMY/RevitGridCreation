@@ -16,6 +16,45 @@ namespace RevitGridCreationCommand
             _handler = handler;
             _externalEvent = externalEvent;
             _handler.OnCompleted = OnApplyCompleted;
+
+            var stored = GridSettingsStorage.Load(doc);
+            if (stored != null)
+            {
+                // Origin and the extensions have no property on a Grid/Level to read back
+                // from geometry - they only exist as what was last typed here - so once a
+                // previous Apply has saved them, trust that over re-deriving from the model.
+                XCoordinatesBox.Text = stored.XCoordinates;
+                XLabelsBox.Text = stored.XLabels;
+                XExtendBelowBox.Text = FormatMm(stored.XExtendBelow);
+                XExtendAboveBox.Text = FormatMm(stored.XExtendAbove);
+                YCoordinatesBox.Text = stored.YCoordinates;
+                YLabelsBox.Text = stored.YLabels;
+                YExtendLeftBox.Text = FormatMm(stored.YExtendLeft);
+                YExtendRightBox.Text = FormatMm(stored.YExtendRight);
+                ZCoordinatesBox.Text = stored.ZCoordinates;
+                OriginXBox.Text = FormatMm(stored.OriginX);
+                OriginYBox.Text = FormatMm(stored.OriginY);
+                OriginZBox.Text = FormatMm(stored.OriginZ);
+            }
+            else
+            {
+                // First time this tool has touched the document - best effort from geometry.
+                var snapshot = GridReader.ReadExisting(doc);
+                if (!string.IsNullOrWhiteSpace(snapshot.XCoordinates))
+                {
+                    XCoordinatesBox.Text = snapshot.XCoordinates;
+                    XLabelsBox.Text = snapshot.XLabels;
+                }
+                if (!string.IsNullOrWhiteSpace(snapshot.YCoordinates))
+                {
+                    YCoordinatesBox.Text = snapshot.YCoordinates;
+                    YLabelsBox.Text = snapshot.YLabels;
+                }
+                if (!string.IsNullOrWhiteSpace(snapshot.ZCoordinates))
+                {
+                    ZCoordinatesBox.Text = snapshot.ZCoordinates;
+                }
+            }
         }
 
         private void ApplyButton_Click(object sender, RoutedEventArgs e)
@@ -32,18 +71,22 @@ namespace RevitGridCreationCommand
                 YExtendLeft = ParseMm(YExtendLeftBox.Text),
                 YExtendRight = ParseMm(YExtendRightBox.Text),
 
-                CreateLevels = CreateLevelsBox.IsChecked == true,
                 ZCoordinates = ZCoordinatesBox.Text,
 
                 OriginX = ParseMm(OriginXBox.Text),
                 OriginY = ParseMm(OriginYBox.Text),
                 OriginZ = ParseMm(OriginZBox.Text),
-
-                RemoveMissing = RemoveMissingBox.IsChecked == true,
             };
 
             StatusText.Text = "Applying...";
             _handler.PendingApplyInput = input;
+            _externalEvent.Raise();
+        }
+
+        private void CreateViewsButton_Click(object sender, RoutedEventArgs e)
+        {
+            StatusText.Text = "Creating level views...";
+            _handler.PendingCreateLevelViews = true;
             _externalEvent.Raise();
         }
 
@@ -64,5 +107,7 @@ namespace RevitGridCreationCommand
             if (string.IsNullOrWhiteSpace(text)) return 0.0;
             return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : 0.0;
         }
+
+        private static string FormatMm(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
     }
 }

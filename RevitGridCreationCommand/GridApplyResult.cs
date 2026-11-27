@@ -4,9 +4,11 @@ namespace RevitGridCreationCommand
     {
         public int GridsCreated { get; set; }
         public int GridsUpdated { get; set; }
+        public int GridsKept { get; set; }
         public int GridsDeleted { get; set; }
         public int LevelsCreated { get; set; }
         public int LevelsSkipped { get; set; }
+        public int LevelsDeleted { get; set; }
         public List<string> Errors { get; } = new();
 
         public string Summarize()
@@ -14,14 +16,13 @@ namespace RevitGridCreationCommand
             var lines = new List<string>
             {
                 $"Grids created: {GridsCreated}",
-                $"Grids updated: {GridsUpdated}",
+                $"Grids repositioned: {GridsUpdated}",
+                $"Grids already correct (kept): {GridsKept}",
                 $"Grids deleted: {GridsDeleted}",
+                $"Levels created: {LevelsCreated}",
+                $"Levels already present (kept): {LevelsSkipped}",
+                $"Levels deleted: {LevelsDeleted}",
             };
-            if (LevelsCreated > 0 || LevelsSkipped > 0)
-            {
-                lines.Add($"Levels created: {LevelsCreated}");
-                lines.Add($"Levels already present (skipped): {LevelsSkipped}");
-            }
             if (Errors.Count > 0)
             {
                 lines.Add("");

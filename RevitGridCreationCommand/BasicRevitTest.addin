@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+	<AddIn Type="Command">
+		<!-- Add-in name in Revit -->
+		<Name>Grid Manager</Name>
+
+		<!-- DLL file path -->
+		<Assembly>RevitGridCreationCommand.dll</Assembly>
+
+		<!-- Namespace.ClassName -->
+		<FullClassName>RevitGridCreationCommand.MainClass</FullClassName>
+
+		<Description>Create or update project Grids (X/Y) and Levels (Z) from a Tekla-style coordinate dialog</Description>
+		<!-- GUID -->
+		<AddInId>0FCA224A-FFD5-4D0F-8E46-4D2EB820F9F2</AddInId>
+
+		<!-- the Button name in Revit -->
+		<Text>Grid Manager</Text>
+
+		<!-- Dev MetaData -->
+		<VendorId>Dev name</VendorId>
+		<VendorDescription>Dev description</VendorDescription>
+
+	</AddIn>
+</RevitAddIns>

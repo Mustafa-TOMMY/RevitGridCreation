@@ -24,6 +24,11 @@
 	  </None>
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Resource Include="Resources\icon32.png" />
+	  <Resource Include="Resources\icon16.png" />
+	</ItemGroup>
+
 	<!-- in case you did not download sdk file make uncomment to this part -->
 	<!--<Target Name="CopyAddInFiles" AfterTargets="PostBuildEvent">
 

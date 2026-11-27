@@ -1,5 +1,5 @@
 #define MyAppName "Grid Manager for Revit"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Mustafa Abdelhamid"
 #define MyAppURL "https://github.com/Mustafa-TOMMY/RevitGridCreation"
 #define RevitYear "2025"

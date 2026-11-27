@@ -1,21 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <RevitAddIns>
-	<AddIn Type="Command">
+	<AddIn Type="Application">
 		<!-- Add-in name in Revit -->
 		<Name>Grid Manager</Name>
 
 		<!-- DLL file path -->
 		<Assembly>RevitGridCreationCommand.dll</Assembly>
 
-		<!-- Namespace.ClassName -->
-		<FullClassName>RevitGridCreationCommand.MainClass</FullClassName>
+		<!-- Namespace.ClassName - creates the ribbon button in OnStartup, which in
+		     turn points at MainClass (the actual IExternalCommand) itself. -->
+		<FullClassName>RevitGridCreationCommand.RibbonApp</FullClassName>
 
-		<Description>Create or update project Grids (X/Y) and Levels (Z) from a Tekla-style coordinate dialog</Description>
+		<Description>Adds the Grid Manager button to the Add-Ins ribbon</Description>
 		<!-- GUID -->
-		<AddInId>0FCA224A-FFD5-4D0F-8E46-4D2EB820F9F2</AddInId>
-
-		<!-- the Button name in Revit -->
-		<Text>Grid Manager</Text>
+		<AddInId>7C2E6B8F-3A14-4B6D-9E2F-5D8C1A9B4E60</AddInId>
 
 		<!-- Dev MetaData -->
 		<VendorId>Dev name</VendorId>

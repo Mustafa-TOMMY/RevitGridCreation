@@ -363,7 +363,3 @@ MigrationBackup/
 FodyWeavers.xsd
 # Inno Setup installer build output
 installer/Output/
-
-# Remotion promo project build output
-promo/node_modules/
-promo/out/

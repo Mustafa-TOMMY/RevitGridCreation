@@ -5,6 +5,10 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<UseWPF>true</UseWPF>
+		<!-- Revit loads this DLL directly (not via `dotnet run`), so it never
+		     consults our deps.json or the NuGet cache - package dependencies
+		     like Wpf.Ui.dll must be copied next to our own output DLL. -->
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -22,6 +26,10 @@
 	  <None Update="BasicRevitTest.addin">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="WPF-UI" Version="4.3.0" />
 	</ItemGroup>
 	
 	<!-- in case you did not download sdk file make uncomment to this part -->

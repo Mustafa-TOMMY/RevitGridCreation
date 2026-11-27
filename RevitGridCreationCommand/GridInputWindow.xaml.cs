@@ -32,6 +32,7 @@ namespace RevitGridCreationCommand
                 YExtendLeftBox.Text = FormatMm(stored.YExtendLeft);
                 YExtendRightBox.Text = FormatMm(stored.YExtendRight);
                 ZCoordinatesBox.Text = stored.ZCoordinates;
+                ZLabelsBox.Text = stored.ZLabels;
                 OriginXBox.Text = FormatMm(stored.OriginX);
                 OriginYBox.Text = FormatMm(stored.OriginY);
                 OriginZBox.Text = FormatMm(stored.OriginZ);
@@ -72,20 +73,21 @@ namespace RevitGridCreationCommand
                 YExtendRight = ParseMm(YExtendRightBox.Text),
 
                 ZCoordinates = ZCoordinatesBox.Text,
+                ZLabels = ZLabelsBox.Text,
 
                 OriginX = ParseMm(OriginXBox.Text),
                 OriginY = ParseMm(OriginYBox.Text),
                 OriginZ = ParseMm(OriginZBox.Text),
             };
 
-            StatusText.Text = "Applying...";
+            StatusText.Text = "";
             _handler.PendingApplyInput = input;
             _externalEvent.Raise();
         }
 
         private void CreateViewsButton_Click(object sender, RoutedEventArgs e)
         {
-            StatusText.Text = "Creating level views...";
+            StatusText.Text = "";
             _handler.PendingCreateLevelViews = true;
             _externalEvent.Raise();
         }
@@ -94,7 +96,9 @@ namespace RevitGridCreationCommand
         {
             // GridExternalEventHandler.Execute runs on Revit's UI thread, the same
             // thread this modeless window lives on, so no dispatcher hop is needed.
-            StatusText.Text = isError ? $"Error: {message}" : message;
+            // Only surface errors here - the created/updated/deleted counts aren't
+            // something the user needs to see on every Apply.
+            StatusText.Text = isError ? $"Error: {message}" : "";
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

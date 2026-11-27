@@ -44,6 +44,10 @@ namespace RevitGridCreationCommand
                 .OrderBy(v => v)
                 .ToList();
             snapshot.ZCoordinates = string.Join(" ", levelElevationsMm.Select(Fmt));
+            // Z labels are intentionally left blank here: Revit's own default level names
+            // ("Level 1", "Level 2"...) contain spaces, which would corrupt the whitespace-
+            // tokenized label format on round-trip. Z labels only come from what the user
+            // explicitly types (or from GridSettingsStorage once they've done so).
 
             return snapshot;
         }

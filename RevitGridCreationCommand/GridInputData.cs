@@ -16,6 +16,7 @@ namespace RevitGridCreationCommand
         public double YExtendRight { get; set; }
 
         public string ZCoordinates { get; set; } = "";
+        public string ZLabels { get; set; } = "";
 
         public double OriginX { get; set; }
         public double OriginY { get; set; }

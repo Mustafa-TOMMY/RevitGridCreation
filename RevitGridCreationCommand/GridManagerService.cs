@@ -208,6 +208,11 @@ namespace RevitGridCreationCommand
 
                 var zPositionsMm = GridAxisParser.ParseAbsoluteCoordinates(input.ZCoordinates)
                                                   .Select(v => v + input.OriginZ).ToList();
+                bool hasZLabels = !string.IsNullOrWhiteSpace(input.ZLabels);
+                var zLabels = hasZLabels
+                    ? GridAxisParser.ParseLabels(input.ZLabels, zPositionsMm.Count, numeric: true)
+                    : new List<string>();
+
                 var existingLevels = new FilteredElementCollector(doc)
                     .OfClass(typeof(Level))
                     .Cast<Level>()
@@ -215,26 +220,38 @@ namespace RevitGridCreationCommand
                 var keptLevelIds = new HashSet<ElementId>();
                 double toleranceFt = ToFeet(LevelToleranceMm);
 
-                foreach (var zPosMm in zPositionsMm)
+                for (int k = 0; k < zPositionsMm.Count; k++)
                 {
-                    double posFt = ToFeet(zPosMm);
+                    double posFt = ToFeet(zPositionsMm[k]);
+                    string? label = hasZLabels ? zLabels[k] : null;
+
                     var match = existingLevels.FirstOrDefault(l => !keptLevelIds.Contains(l.Id) &&
                                                                      Math.Abs(l.Elevation - posFt) < toleranceFt);
                     if (match != null)
                     {
                         keptLevelIds.Add(match.Id);
                         result.LevelsSkipped++;
+                        if (!string.IsNullOrWhiteSpace(label) && match.Name != label)
+                        {
+                            try { match.Name = label; }
+                            catch (Exception ex) { result.Errors.Add($"Could not rename level to '{label}': {ex.Message}"); }
+                        }
                         continue;
                     }
 
                     try
                     {
-                        Level.Create(doc, posFt);
+                        var newLevel = Level.Create(doc, posFt);
                         result.LevelsCreated++;
+                        if (!string.IsNullOrWhiteSpace(label))
+                        {
+                            try { newLevel.Name = label; }
+                            catch (Exception ex) { result.Errors.Add($"Could not name level '{label}': {ex.Message}"); }
+                        }
                     }
                     catch (Exception ex)
                     {
-                        result.Errors.Add($"Could not create level at {zPosMm}mm: {ex.Message}");
+                        result.Errors.Add($"Could not create level at {zPositionsMm[k]}mm: {ex.Message}");
                     }
                 }
 

@@ -12,5 +12,6 @@ namespace RevitGridCreationCommand
         public string YCoordinates { get; set; } = "";
         public string YLabels { get; set; } = "";
         public string ZCoordinates { get; set; } = "";
+        public string ZLabels { get; set; } = "";
     }
 }

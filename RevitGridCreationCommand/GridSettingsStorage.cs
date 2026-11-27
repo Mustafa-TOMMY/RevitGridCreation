@@ -11,7 +11,10 @@ namespace RevitGridCreationCommand
     /// </summary>
     public static class GridSettingsStorage
     {
-        private static readonly Guid SchemaGuid = new("5B8E6F2A-5D3B-4B8E-9C9C-7F1A2B3C4D5E");
+        // Bumped when the ZLabels field was added - Extensible Storage schemas are fixed
+        // once registered under a GUID, so a shape change needs a new one. Documents saved
+        // under the old GUID just fall back to GridReader once, then re-save under this one.
+        private static readonly Guid SchemaGuid = new("A2E4F1C8-6B3D-4E9A-9F2C-1D7B8E4A5C3F");
 
         private static Schema GetOrCreateSchema()
         {
@@ -33,6 +36,7 @@ namespace RevitGridCreationCommand
             builder.AddSimpleField("YExtendLeft", typeof(double)).SetSpec(SpecTypeId.Number);
             builder.AddSimpleField("YExtendRight", typeof(double)).SetSpec(SpecTypeId.Number);
             builder.AddSimpleField("ZCoordinates", typeof(string));
+            builder.AddSimpleField("ZLabels", typeof(string));
             builder.AddSimpleField("OriginX", typeof(double)).SetSpec(SpecTypeId.Number);
             builder.AddSimpleField("OriginY", typeof(double)).SetSpec(SpecTypeId.Number);
             builder.AddSimpleField("OriginZ", typeof(double)).SetSpec(SpecTypeId.Number);
@@ -55,6 +59,7 @@ namespace RevitGridCreationCommand
             entity.Set(schema.GetField("YExtendLeft"), input.YExtendLeft, UnitTypeId.General);
             entity.Set(schema.GetField("YExtendRight"), input.YExtendRight, UnitTypeId.General);
             entity.Set(schema.GetField("ZCoordinates"), input.ZCoordinates ?? "");
+            entity.Set(schema.GetField("ZLabels"), input.ZLabels ?? "");
             entity.Set(schema.GetField("OriginX"), input.OriginX, UnitTypeId.General);
             entity.Set(schema.GetField("OriginY"), input.OriginY, UnitTypeId.General);
             entity.Set(schema.GetField("OriginZ"), input.OriginZ, UnitTypeId.General);
@@ -81,6 +86,7 @@ namespace RevitGridCreationCommand
                 YExtendLeft = entity.Get<double>(schema.GetField("YExtendLeft"), UnitTypeId.General),
                 YExtendRight = entity.Get<double>(schema.GetField("YExtendRight"), UnitTypeId.General),
                 ZCoordinates = entity.Get<string>(schema.GetField("ZCoordinates")),
+                ZLabels = entity.Get<string>(schema.GetField("ZLabels")),
                 OriginX = entity.Get<double>(schema.GetField("OriginX"), UnitTypeId.General),
                 OriginY = entity.Get<double>(schema.GetField("OriginY"), UnitTypeId.General),
                 OriginZ = entity.Get<double>(schema.GetField("OriginZ"), UnitTypeId.General),

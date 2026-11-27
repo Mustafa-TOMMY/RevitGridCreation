@@ -29,11 +29,14 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Label Grid.Row="0" Grid.Column="0" Content="X"/>
                     <TextBox Grid.Row="0" Grid.Column="1" x:Name="XCoordinatesBox" Text="0.00 6000.00 1000.00 8*6000.00"/>
                     <Label Grid.Row="1" Grid.Column="0" Content="Y"/>
                     <TextBox Grid.Row="1" Grid.Column="1" x:Name="YCoordinatesBox" Text="0.00 4*6000.00"/>
+                    <Label Grid.Row="2" Grid.Column="0" Content="Z"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="ZCoordinatesBox" Text="-250.00 0.00 3000.00 6000.00 9000.00 12000.00"/>
                 </Grid>
             </GroupBox>
 
@@ -46,11 +49,14 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Label Grid.Row="0" Grid.Column="0" Content="X"/>
                     <TextBox Grid.Row="0" Grid.Column="1" x:Name="XLabelsBox" Text="1 2 3 4 5 6 7 8 9 10 11"/>
                     <Label Grid.Row="1" Grid.Column="0" Content="Y"/>
                     <TextBox Grid.Row="1" Grid.Column="1" x:Name="YLabelsBox" Text="A B C D E"/>
+                    <Label Grid.Row="2" Grid.Column="0" Content="Z"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="ZLabelsBox"/>
                 </Grid>
             </GroupBox>
 
@@ -74,17 +80,6 @@
                     <Label Grid.Row="2" Grid.Column="0" Content="Y"/>
                     <TextBox Grid.Row="2" Grid.Column="1" x:Name="YExtendLeftBox" Text="2000"/>
                     <TextBox Grid.Row="2" Grid.Column="2" x:Name="YExtendRightBox" Text="2000"/>
-                </Grid>
-            </GroupBox>
-
-            <GroupBox Header="Levels (Z) - always created/updated/removed to match this list">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="30"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Label Grid.Column="0" Content="Z"/>
-                    <TextBox Grid.Column="1" x:Name="ZCoordinatesBox" Text="-250.00 0.00 3000.00 6000.00 9000.00 12000.00"/>
                 </Grid>
             </GroupBox>
 
@@ -113,7 +108,7 @@
             <TextBlock Text="Applying always reconciles the model to this list exactly: grids/levels not listed above are removed."
                        TextWrapping="Wrap" Margin="2,0,2,8" FontStyle="Italic" Foreground="#666666"/>
 
-            <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="2,0,2,8" Foreground="#333333"/>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="2,0,2,8" Foreground="#C0392B" FontWeight="Bold"/>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="CreateViewsButton" Content="Create Views for Levels" Width="160" Height="28" Margin="4" Click="CreateViewsButton_Click"/>

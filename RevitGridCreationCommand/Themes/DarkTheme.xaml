@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dark palette, pulled directly from Revit's own dark theme (Autodesk's "Weave"
+         design system, dictionary "wpf.hig-dark-blue...") rather than a generic gray:
+         Revit's dark theme is a navy-blue family, not neutral gray/black.
+           AdskComponentPaperLevel350BackgroundColor  #1A1F26  (outer/window background)
+           AdskComponentSurface200BackgroundColor     #3B4453  (card/panel surface)
+           AdskComponentSurface100BackgroundColor      #454F61  (secondary button surface)
+           AdskSemanticTextColor                      #F5F5F5  (off-white primary text)
+           AdskComponentButtonSolidBackgroundColor     #0696D7  (Revit's own primary-button blue)
+           AdskSemanticBorderColorInputAreaDefault     #33BCD3EE (soft translucent blue edge)
+         Hover/secondary-hover tones are manually lightened; everything else is Revit's. -->
+    <Color x:Key="WindowBackgroundColor">#1A1F26</Color>
+    <Color x:Key="CardBackgroundColor">#3B4453</Color>
+    <Color x:Key="CardBorderColor">#33BCD3EE</Color>
+    <Color x:Key="TextPrimaryColor">#F5F5F5</Color>
+    <Color x:Key="TextSecondaryColor">#B3F5F5F5</Color>
+    <Color x:Key="AccentColor">#0696D7</Color>
+    <Color x:Key="AccentHoverColor">#2BA9E6</Color>
+    <Color x:Key="AccentTextColor">#FFFFFF</Color>
+    <Color x:Key="SecondaryButtonBackgroundColor">#454F61</Color>
+    <Color x:Key="SecondaryButtonHoverColor">#505C72</Color>
+    <Color x:Key="InputBackgroundColor">#1A1F26</Color>
+    <Color x:Key="InputBorderColor">#33BCD3EE</Color>
+    <Color x:Key="ErrorColor">#DD2222</Color>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}"/>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="{StaticResource CardBackgroundColor}"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource CardBorderColor}"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}"/>
+    <SolidColorBrush x:Key="SecondaryButtonBackgroundBrush" Color="{StaticResource SecondaryButtonBackgroundColor}"/>
+    <SolidColorBrush x:Key="SecondaryButtonHoverBrush" Color="{StaticResource SecondaryButtonHoverColor}"/>
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="{StaticResource InputBackgroundColor}"/>
+    <SolidColorBrush x:Key="InputBorderBrush" Color="{StaticResource InputBorderColor}"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}"/>
+
+</ResourceDictionary>

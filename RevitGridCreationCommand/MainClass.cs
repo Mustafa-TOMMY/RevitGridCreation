@@ -26,7 +26,7 @@ namespace RevitGridCreationCommand
                 var handler = new GridExternalEventHandler();
                 var externalEvent = ExternalEvent.Create(handler);
 
-                _window = new GridInputWindow(doc, handler, externalEvent, uiApp);
+                _window = new GridInputWindow(doc, handler, externalEvent);
                 _window.Closed += (_, _) => _window = null;
                 _window.Show();
 

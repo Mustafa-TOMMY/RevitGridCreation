@@ -1,164 +1,214 @@
 <Window x:Class="RevitGridCreationCommand.GridInputWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Grid Manager" Height="700" Width="520"
-        MinHeight="520" MinWidth="440"
+        Title="Grid Manager" Width="500"
+        SizeToContent="Height"
+        MinWidth="440"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource ApplicationBackgroundBrush}"
+        Background="{DynamicResource WindowBackgroundBrush}"
         ResizeMode="CanResize">
     <Window.Resources>
-        <Style TargetType="TextBox">
-            <Setter Property="Margin" Value="2"/>
-            <Setter Property="Padding" Value="6,5"/>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         </Style>
 
-        <!-- Section "card": WPF-UI has no built-in GroupBox styling, so sections are
-             plain bordered panels with their own header, matching the Fluent/WinUI look
-             the rest of the window uses instead of the old Win95-style GroupBox chrome. -->
-        <Style x:Key="SectionCard" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Padding" Value="16,12"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="Padding" Value="5,4"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="Padding" Value="0,0,10,0"/>
+            <Setter Property="Padding" Value="0,0,8,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
         </Style>
         <Style x:Key="ColumnHeader" TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="Padding" Value="0"/>
         </Style>
+
+        <Style x:Key="BaseButtonStyle" TargetType="Button">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource SecondaryButtonBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Tag" Value="{DynamicResource SecondaryButtonHoverBrush}"/>
+        </Style>
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Tag" Value="{DynamicResource AccentHoverBrush}"/>
+        </Style>
     </Window.Resources>
 
-    <Grid>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="16">
+    <StackPanel Margin="12">
 
-                <Border Style="{StaticResource SectionCard}">
-                    <StackPanel>
-                        <TextBlock Text="Coordinates (mm)" Style="{StaticResource SectionHeader}"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="X" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="XCoordinatesBox" Text="0.00 6000.00 1000.00 8*6000.00"/>
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Y" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="YCoordinatesBox" Text="0.00 4*6000.00"/>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Z" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="ZCoordinatesBox" Text="-250.00 0.00 3000.00 6000.00 9000.00 12000.00"/>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource SectionCard}">
-                    <StackPanel>
-                        <TextBlock Text="Labels" Style="{StaticResource SectionHeader}"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="X" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="XLabelsBox" Text="1 2 3 4 5 6 7 8 9 10 11"/>
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Y" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="YLabelsBox" Text="A B C D E"/>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Z" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="ZLabelsBox"/>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource SectionCard}">
-                    <StackPanel>
-                        <TextBlock Text="Line extensions (mm)" Style="{StaticResource SectionHeader}"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Below / Left" Style="{StaticResource ColumnHeader}"/>
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Above / Right" Style="{StaticResource ColumnHeader}"/>
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="X" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="XExtendBelowBox" Text="2000"/>
-                            <TextBox Grid.Row="1" Grid.Column="2" x:Name="XExtendAboveBox" Text="2000"/>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Y" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="YExtendLeftBox" Text="2000"/>
-                            <TextBox Grid.Row="2" Grid.Column="2" x:Name="YExtendRightBox" Text="2000"/>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource SectionCard}">
-                    <StackPanel>
-                        <TextBlock Text="Origin (mm)" Style="{StaticResource SectionHeader}"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                <TextBlock Text="X0" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="OriginXBox" Width="70" Text="0"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <TextBlock Text="Y0" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="OriginYBox" Width="70" Text="0"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                <TextBlock Text="Z0" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="OriginZBox" Width="70" Text="0"/>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <TextBlock Text="Applying always reconciles the model to this list exactly: grids/levels not listed above are removed."
-                           TextWrapping="Wrap" Margin="2,0,2,8" FontStyle="Italic"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-
-                <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="2,0,2,8" FontWeight="SemiBold"
-                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
-
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="CreateViewsButton" Content="Create Views for Levels"
-                            Width="170" Height="32" Margin="4" Click="CreateViewsButton_Click"/>
-                    <Button x:Name="ApplyButton" Content="Apply" Click="ApplyButton_Click"
-                            Width="90" Height="32" Margin="4"
-                            Background="{DynamicResource AccentFillColorDefaultBrush}"
-                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
-                            FontWeight="SemiBold"/>
-                    <Button x:Name="CloseButton" Content="Close" Width="90" Height="32" Margin="4" Click="CloseButton_Click"/>
-                </StackPanel>
-
+        <Border Style="{StaticResource SectionCard}">
+            <StackPanel>
+                <TextBlock Text="Coordinates (mm)" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="X" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="XCoordinatesBox" Text="0.00 6000.00 1000.00 8*6000.00"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Y" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="YCoordinatesBox" Text="0.00 4*6000.00"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Z" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="ZCoordinatesBox" Text="-250.00 0.00 3000.00 6000.00 9000.00 12000.00"/>
+                </Grid>
             </StackPanel>
-        </ScrollViewer>
-    </Grid>
+        </Border>
+
+        <Border Style="{StaticResource SectionCard}">
+            <StackPanel>
+                <TextBlock Text="Labels" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="X" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="XLabelsBox" Text="1 2 3 4 5 6 7 8 9 10 11"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Y" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="YLabelsBox" Text="A B C D E"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Z" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="ZLabelsBox"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource SectionCard}">
+            <StackPanel>
+                <TextBlock Text="Line extensions (mm)" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Below / Left" Style="{StaticResource ColumnHeader}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Above / Right" Style="{StaticResource ColumnHeader}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="X" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="XExtendBelowBox" Text="2000"/>
+                    <TextBox Grid.Row="1" Grid.Column="2" x:Name="XExtendAboveBox" Text="2000"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Y" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="YExtendLeftBox" Text="2000"/>
+                    <TextBox Grid.Row="2" Grid.Column="2" x:Name="YExtendRightBox" Text="2000"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource SectionCard}">
+            <StackPanel>
+                <TextBlock Text="Origin (mm)" Style="{StaticResource SectionHeader}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <TextBlock Text="X0" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="OriginXBox" Width="64" Text="0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="Y0" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="OriginYBox" Width="64" Text="0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <TextBlock Text="Z0" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="OriginZBox" Width="64" Text="0"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="Applying always reconciles the model to this list exactly: grids/levels not listed above are removed."
+                   TextWrapping="Wrap" Margin="2,2,2,6" FontStyle="Italic"
+                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="2,0,2,6" FontWeight="SemiBold"
+                   Foreground="{DynamicResource ErrorBrush}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CreateViewsButton" Content="Create Views for Levels" Style="{StaticResource SecondaryButtonStyle}"
+                    Width="160" Margin="4" Click="CreateViewsButton_Click"/>
+            <Button x:Name="ApplyButton" Content="Apply" Style="{StaticResource PrimaryButtonStyle}"
+                    Width="84" Margin="4" Click="ApplyButton_Click"/>
+            <Button x:Name="CloseButton" Content="Close" Style="{StaticResource SecondaryButtonStyle}"
+                    Width="84" Margin="4" Click="CloseButton_Click"/>
+        </StackPanel>
+
+    </StackPanel>
 </Window>

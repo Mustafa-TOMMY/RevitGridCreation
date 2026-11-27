@@ -2,10 +2,6 @@ using System.Globalization;
 using System.Windows;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using Autodesk.Revit.UI.Events;
-using Wpf.Ui.Appearance;
-using Wpf.Ui.Controls;
-using Wpf.Ui.Markup;
 
 namespace RevitGridCreationCommand
 {
@@ -13,19 +9,15 @@ namespace RevitGridCreationCommand
     {
         private readonly GridExternalEventHandler _handler;
         private readonly ExternalEvent _externalEvent;
-        private readonly UIApplication _uiApp;
 
-        public GridInputWindow(Document doc, GridExternalEventHandler handler, ExternalEvent externalEvent, UIApplication uiApp)
+        public GridInputWindow(Document doc, GridExternalEventHandler handler, ExternalEvent externalEvent)
         {
             InitializeComponent();
             _handler = handler;
             _externalEvent = externalEvent;
             _handler.OnCompleted = OnApplyCompleted;
 
-            _uiApp = uiApp;
             ApplyRevitTheme();
-            _uiApp.ThemeChanged += OnRevitThemeChanged;
-            Closed += (_, _) => _uiApp.ThemeChanged -= OnRevitThemeChanged;
 
             var stored = GridSettingsStorage.Load(doc);
             if (stored != null)
@@ -124,78 +116,43 @@ namespace RevitGridCreationCommand
 
         private static string FormatMm(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-        private void OnRevitThemeChanged(object? sender, ThemeChangedEventArgs e)
-        {
-            if (e.ThemeChangedType == ThemeType.UITheme)
-                ApplyRevitTheme();
-        }
-
-        // ControlsDictionary's constructor does a one-time, process-wide
-        // DependencyProperty.OverrideMetadata call for TextBlock, which WPF only allows
-        // to succeed once per process. Reopening this command's window a second time in
-        // the same Revit session would otherwise try to construct a second instance and
-        // crash with "PropertyMetadata is already registered" - so build exactly one and
-        // reuse it. If anything else in the process (another add-in, or Revit's own WPF
-        // theming) already claimed that registration before we got to it, catch that too
-        // and carry on without WPF-UI's restyled standard controls: the ThemesDictionary
-        // below (plain resource brushes, no metadata override) still applies the actual
-        // light/dark colors either way.
-        private static ControlsDictionary? _sharedControlsDictionary;
-        private static bool _controlsDictionaryUnavailable;
+        private const string ThemeDictionaryMarker = "/Themes/";
 
         /// <summary>
-        /// Matches the window's Fluent theme colors to Revit's own current UI theme, so
-        /// the dialog looks native whichever one the user has chosen in Revit, instead of
-        /// always rendering light. This stays a plain Window rather than a
-        /// Wpf.Ui.Controls.FluentWindow: FluentWindow suppresses the native title bar
-        /// entirely and requires a ui:TitleBar in its place, and that control's static
-        /// constructor does the same kind of one-time property registration as
-        /// ControlsDictionary below - except it runs during XAML parsing, where a
-        /// failure can't be caught, so a conflict there would crash the window outright.
-        /// A plain Window keeps the always-reliable native title bar (move/minimize/
-        /// close) while still picking up WPF-UI's colors and restyled controls through
-        /// the merged resources below.
+        /// Matches the window's colors to Revit's own current UI theme by swapping in
+        /// Themes/DarkTheme.xaml or Themes/LightTheme.xaml - plain SolidColorBrush
+        /// resources we define ourselves (see those files), not a third-party library.
+        /// Applied once, when the window opens - there is deliberately no live
+        /// UIApplication.ThemeChanged subscription: that requires holding onto the
+        /// UIApplication captured in MainClass.Execute() and calling back into it much
+        /// later (e.g. from this window's own Closed handler, well outside any valid
+        /// Revit API command/event context), which crashed Revit outright the moment the
+        /// user clicked Close - confirmed via the Revit journal, which showed an
+        /// unhandled CLR exception (0xe0434352) immediately after the Close button's
+        /// Closed handler ran the ThemeChanged -= unsubscribe. If Revit's theme changes
+        /// while this dialog is open, closing and reopening it picks up the new theme.
         ///
-        /// ApplicationThemeManager.Apply only swaps an already-merged WPF-UI theme
-        /// dictionary - it doesn't create one. A normal WPF-UI app declares that once in
-        /// App.xaml; a Revit add-in has no App.xaml of its own (Revit owns
-        /// Application.Current), so the ThemesDictionary/ControlsDictionary are merged
-        /// directly into this window's own Resources instead, keeping the change scoped
-        /// to our window rather than touching Revit's shared application resources.
+        /// An earlier version used WPF-UI for colors too, but its control-restyling and
+        /// custom title bar both do one-time, process-wide DependencyProperty
+        /// registrations that can only ever succeed once per Revit session; reopening
+        /// this command's window a second time, or anything else in the process claiming
+        /// the same registration first, crashed either the window or (once, during
+        /// testing) Revit itself. This approach only merges resource dictionaries, which
+        /// is safe to repeat freely.
         /// </summary>
         private void ApplyRevitTheme()
         {
-            var theme = UIThemeManager.CurrentTheme == UITheme.Dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
+            bool dark = UIThemeManager.CurrentTheme == UITheme.Dark;
+            var uri = new Uri(dark
+                ? "pack://application:,,,/RevitGridCreationCommand;component/Themes/DarkTheme.xaml"
+                : "pack://application:,,,/RevitGridCreationCommand;component/Themes/LightTheme.xaml");
 
             var merged = Resources.MergedDictionaries;
-            foreach (var old in merged.OfType<ThemesDictionary>().ToList())
-                merged.Remove(old);
-            merged.Insert(0, new ThemesDictionary { Theme = theme });
+            for (int i = merged.Count - 1; i >= 0; i--)
+                if (merged[i].Source != null && merged[i].Source.OriginalString.Contains(ThemeDictionaryMarker))
+                    merged.RemoveAt(i);
 
-            if (!_controlsDictionaryUnavailable)
-            {
-                try
-                {
-                    _sharedControlsDictionary ??= new ControlsDictionary();
-                    if (!merged.Contains(_sharedControlsDictionary))
-                        merged.Add(_sharedControlsDictionary);
-                }
-                catch
-                {
-                    _controlsDictionaryUnavailable = true;
-                }
-            }
-
-            // Best-effort only, and kept as two separate try/catch blocks so one failing
-            // doesn't stop the other from being attempted - the ThemesDictionary above
-            // already applied the actual theme colors regardless of whether either call
-            // succeeds. Unlike ControlsDictionary/TitleBar, these just set resource brush
-            // values, not one-time property registrations, so they're safe to retry.
-            try { ApplicationThemeManager.Apply(theme, WindowBackdropType.None, false); }
-            catch { /* non-essential */ }
-
-            try { ApplicationAccentColorManager.ApplySystemAccent(); }
-            catch { /* non-essential */ }
+            merged.Add(new ResourceDictionary { Source = uri });
         }
     }
 }

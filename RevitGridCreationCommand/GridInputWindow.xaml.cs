@@ -9,7 +9,7 @@ using Wpf.Ui.Markup;
 
 namespace RevitGridCreationCommand
 {
-    public partial class GridInputWindow : FluentWindow
+    public partial class GridInputWindow : Window
     {
         private readonly GridExternalEventHandler _handler;
         private readonly ExternalEvent _externalEvent;
@@ -144,12 +144,17 @@ namespace RevitGridCreationCommand
         private static bool _controlsDictionaryUnavailable;
 
         /// <summary>
-        /// Matches the window's Fluent theme to Revit's own current UI theme, so the
-        /// dialog looks native whichever one the user has chosen in Revit, instead of
-        /// always rendering light regardless of Revit's theme. Backdrop is None (plain
-        /// native title bar) rather than Mica/Acrylic: those require
-        /// ExtendsContentIntoTitleBar, which means replacing the title bar with a custom
-        /// ui:TitleBar - a bigger XAML change this doesn't need just for theme colors.
+        /// Matches the window's Fluent theme colors to Revit's own current UI theme, so
+        /// the dialog looks native whichever one the user has chosen in Revit, instead of
+        /// always rendering light. This stays a plain Window rather than a
+        /// Wpf.Ui.Controls.FluentWindow: FluentWindow suppresses the native title bar
+        /// entirely and requires a ui:TitleBar in its place, and that control's static
+        /// constructor does the same kind of one-time property registration as
+        /// ControlsDictionary below - except it runs during XAML parsing, where a
+        /// failure can't be caught, so a conflict there would crash the window outright.
+        /// A plain Window keeps the always-reliable native title bar (move/minimize/
+        /// close) while still picking up WPF-UI's colors and restyled controls through
+        /// the merged resources below.
         ///
         /// ApplicationThemeManager.Apply only swaps an already-merged WPF-UI theme
         /// dictionary - it doesn't create one. A normal WPF-UI app declares that once in
@@ -181,15 +186,16 @@ namespace RevitGridCreationCommand
                 }
             }
 
-            try
-            {
-                ApplicationThemeManager.Apply(theme, WindowBackdropType.None, false);
-            }
-            catch
-            {
-                // Best-effort only - the ThemesDictionary above already applied the
-                // actual theme colors regardless of whether this call succeeds.
-            }
+            // Best-effort only, and kept as two separate try/catch blocks so one failing
+            // doesn't stop the other from being attempted - the ThemesDictionary above
+            // already applied the actual theme colors regardless of whether either call
+            // succeeds. Unlike ControlsDictionary/TitleBar, these just set resource brush
+            // values, not one-time property registrations, so they're safe to retry.
+            try { ApplicationThemeManager.Apply(theme, WindowBackdropType.None, false); }
+            catch { /* non-essential */ }
+
+            try { ApplicationAccentColorManager.ApplySystemAccent(); }
+            catch { /* non-essential */ }
         }
     }
 }

@@ -5,15 +5,21 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<UseWPF>true</UseWPF>
+		<!-- Which installed Revit year to compile against - both 2025 and 2026 run on
+		     .NET 8, so the same source builds for either, just linked against that
+		     year's RevitAPI/RevitAPIUI. Pass -p:RevitVersion=2026 to build for 2026;
+		     see installer/build.ps1, which builds once per year that is actually
+		     installed on the build machine. -->
+		<RevitVersion Condition="'$(RevitVersion)' == ''">2025</RevitVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<Reference Include="RevitAPI">
-			<HintPath>C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll</HintPath>
+			<HintPath>C:\Program Files\Autodesk\Revit $(RevitVersion)\RevitAPI.dll</HintPath>
 			<Private>False</Private>
 		</Reference>
 		<Reference Include="RevitAPIUI">
-			<HintPath>C:\Program Files\Autodesk\Revit 2025\RevitAPIUI.dll</HintPath>
+			<HintPath>C:\Program Files\Autodesk\Revit $(RevitVersion)\RevitAPIUI.dll</HintPath>
 			<Private>False</Private>
 		</Reference>
 	</ItemGroup>

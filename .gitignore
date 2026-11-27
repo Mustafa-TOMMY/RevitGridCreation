@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 # Inno Setup installer build output
 installer/Output/
+installer/staging/

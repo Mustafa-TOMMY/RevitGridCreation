@@ -7,16 +7,28 @@ namespace RevitGridCreationCommand
     [Transaction(TransactionMode.Manual)]
     public class MainClass : IExternalCommand
     {
+        private static GridInputWindow? _window;
+
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             try
             {
+                if (_window != null)
+                {
+                    _window.Activate();
+                    return Result.Succeeded;
+                }
+
                 var uiApp = commandData.Application;
                 var uiDoc = uiApp.ActiveUIDocument;
                 var doc = uiDoc.Document;
 
-                var window = new GridInputWindow(doc);
-                window.ShowDialog();
+                var handler = new GridExternalEventHandler();
+                var externalEvent = ExternalEvent.Create(handler);
+
+                _window = new GridInputWindow(doc, handler, externalEvent);
+                _window.Closed += (_, _) => _window = null;
+                _window.Show();
 
                 return Result.Succeeded;
             }

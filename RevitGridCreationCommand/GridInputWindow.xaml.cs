@@ -7,47 +7,51 @@ namespace RevitGridCreationCommand
 {
     public partial class GridInputWindow : Window
     {
-        private readonly Document _doc;
+        private readonly GridExternalEventHandler _handler;
+        private readonly ExternalEvent _externalEvent;
 
-        public GridInputWindow(Document doc)
+        public GridInputWindow(Document doc, GridExternalEventHandler handler, ExternalEvent externalEvent)
         {
             InitializeComponent();
-            _doc = doc;
+            _handler = handler;
+            _externalEvent = externalEvent;
+            _handler.OnCompleted = OnApplyCompleted;
         }
 
         private void ApplyButton_Click(object sender, RoutedEventArgs e)
         {
-            try
+            var input = new GridInputData
             {
-                var input = new GridInputData
-                {
-                    XCoordinates = XCoordinatesBox.Text,
-                    XLabels = XLabelsBox.Text,
-                    XExtendBelow = ParseMm(XExtendBelowBox.Text),
-                    XExtendAbove = ParseMm(XExtendAboveBox.Text),
+                XCoordinates = XCoordinatesBox.Text,
+                XLabels = XLabelsBox.Text,
+                XExtendBelow = ParseMm(XExtendBelowBox.Text),
+                XExtendAbove = ParseMm(XExtendAboveBox.Text),
 
-                    YCoordinates = YCoordinatesBox.Text,
-                    YLabels = YLabelsBox.Text,
-                    YExtendLeft = ParseMm(YExtendLeftBox.Text),
-                    YExtendRight = ParseMm(YExtendRightBox.Text),
+                YCoordinates = YCoordinatesBox.Text,
+                YLabels = YLabelsBox.Text,
+                YExtendLeft = ParseMm(YExtendLeftBox.Text),
+                YExtendRight = ParseMm(YExtendRightBox.Text),
 
-                    CreateLevels = CreateLevelsBox.IsChecked == true,
-                    ZCoordinates = ZCoordinatesBox.Text,
+                CreateLevels = CreateLevelsBox.IsChecked == true,
+                ZCoordinates = ZCoordinatesBox.Text,
 
-                    OriginX = ParseMm(OriginXBox.Text),
-                    OriginY = ParseMm(OriginYBox.Text),
-                    OriginZ = ParseMm(OriginZBox.Text),
+                OriginX = ParseMm(OriginXBox.Text),
+                OriginY = ParseMm(OriginYBox.Text),
+                OriginZ = ParseMm(OriginZBox.Text),
 
-                    RemoveMissing = RemoveMissingBox.IsChecked == true,
-                };
+                RemoveMissing = RemoveMissingBox.IsChecked == true,
+            };
 
-                var result = GridManagerService.Apply(_doc, input);
-                StatusText.Text = result.Summarize();
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("Grid Manager", $"Failed to apply changes:\n{ex.Message}");
-            }
+            StatusText.Text = "Applying...";
+            _handler.PendingApplyInput = input;
+            _externalEvent.Raise();
+        }
+
+        private void OnApplyCompleted(string message, bool isError)
+        {
+            // GridExternalEventHandler.Execute runs on Revit's UI thread, the same
+            // thread this modeless window lives on, so no dispatcher hop is needed.
+            StatusText.Text = isError ? $"Error: {message}" : message;
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

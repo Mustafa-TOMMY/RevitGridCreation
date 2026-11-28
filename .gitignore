@@ -364,3 +364,7 @@ FodyWeavers.xsd
 # Inno Setup installer build output
 installer/Output/
 installer/staging/
+
+# Remotion promo project - keep the source, never the rendered videos
+promo/node_modules/
+promo/out/

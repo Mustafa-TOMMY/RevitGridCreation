@@ -10,7 +10,9 @@
     "render:live": "remotion render src/index.ts GridManagerLiveDemo out/grid-manager-live-demo.mp4",
     "gif:live": "remotion render src/index.ts GridManagerLiveDemoGif out/grid-manager-live-demo.gif --codec=gif",
     "render:full": "remotion render src/index.ts GridManagerFull out/grid-manager-full.mp4",
-    "gif:full": "remotion render src/index.ts GridManagerFullGif out/grid-manager-full.gif --codec=gif"
+    "gif:full": "remotion render src/index.ts GridManagerFullGif out/grid-manager-full.gif --codec=gif",
+    "render:portfolio": "remotion render src/index.ts GridManagerPortfolio out/grid-manager-portfolio.mp4",
+    "gif:portfolio": "remotion render src/index.ts GridManagerPortfolioGif out/grid-manager-portfolio.gif --codec=gif"
   },
   "dependencies": {
     "react": "18.3.1",

@@ -9,7 +9,10 @@ import { theme } from "../theme";
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 const NUMBERS = ["1", "2", "3", "4", "5"];
-const LEVELS = ["Level 1", "Level 2", "Level 3"];
+// Matches the Z labels typed in DialogMockScenePortfolio ("Ground First
+// Second") - these must stay in sync since the whole point of this slide
+// is showing the dialog's input become the 3D model.
+const LEVELS = ["Ground", "First", "Second"];
 
 const U = 44; // px per bay, in plan
 const LEVEL_PX = 62; // px per level, vertical

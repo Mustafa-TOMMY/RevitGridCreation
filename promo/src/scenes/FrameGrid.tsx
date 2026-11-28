@@ -11,8 +11,6 @@ const BASE_Y = 270; // y of level 0 (bottom-most level)
 const colX = (i: number) => BASE_X + i * COL_SPACING;
 const levelY = (i: number) => BASE_Y - i * LEVEL_SPACING;
 
-const indexToAlpha = (i: number) => String.fromCharCode(65 + i);
-
 const reveal = (count: number, i: number) => Math.max(0, Math.min(1, count - i));
 
 export interface FrameGridProps {
@@ -82,7 +80,7 @@ export const FrameGrid: React.FC<FrameGridProps> = ({ colCount, levelCount, extA
               <line x1={x} y1={topEdgeY} x2={x} y2={bottomEdgeY} stroke={theme.gridLine} strokeWidth={2} />
               <circle cx={x} cy={labelRowY} r={12} fill={theme.windowBg} stroke={theme.accent} strokeWidth={2} />
               <text x={x} y={labelRowY + 4} fill={theme.textPrimary} fontSize={12} textAnchor="middle" fontFamily="Segoe UI, Arial">
-                {indexToAlpha(i)}
+                {i + 1}
               </text>
             </g>
           );
